@@ -91,7 +91,7 @@
 		"@graphql-yoga/render-graphiql": "^5.16.2",
 		"@internationalized/date": "^3.10.0",
 		"@lucide/svelte": "^0.554.0",
-		"@sveltejs/kit": "^2.49.0",
+		"@sveltejs/kit": "^2.53.0 || ^3.0.0",
 		"bits-ui": "^2.14.4",
 		"clsx": "^2.1.1",
 		"graphql": "^16.12.0",

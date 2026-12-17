@@ -1,7 +1,8 @@
 <script lang="ts">
 	import * as i18n from '../../i18n/index';
 	import { organizations } from '../../api/index';
-	import { invalidateAll, goto } from '$app/navigation';
+	import { invalidateAll } from '$app/navigation';
+	import { navigate } from '../../utils/navigate';
 	import { page } from '$app/state';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import {
@@ -47,7 +48,7 @@
 		if (activeOrganization && !page.url.searchParams.has('orgId')) {
 			const params = new SvelteURLSearchParams(page.url.searchParams);
 			params.set('orgId', activeOrganization.id);
-			goto(`${page.url.pathname}?${params.toString()}`, { replaceState: true });
+			navigate(`${page.url.pathname}?${params.toString()}`, { replace: true });
 		}
 	});
 
@@ -70,7 +71,7 @@
 				params.set('docType', currentDocType);
 			}
 
-			await goto(`${page.url.pathname}?${params.toString()}`, { replaceState: false });
+			await navigate(`${page.url.pathname}?${params.toString()}`);
 
 			// Invalidate all data to refetch with new organization context
 			await invalidateAll();
@@ -291,7 +292,7 @@
 					<DropdownMenuSeparator />
 					<DropdownMenuItem
 						class="cursor-pointer gap-2 p-2"
-						onclick={() => goto('/admin/organizations?action=create')}
+						onclick={() => navigate('/admin/organizations?action=create')}
 					>
 						<div class="flex size-6 items-center justify-center rounded-md border bg-transparent">
 							<svg
