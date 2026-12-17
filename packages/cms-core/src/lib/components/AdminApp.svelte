@@ -25,7 +25,7 @@
 	import * as Popover from '@aphexcms/ui/shadcn/popover';
 	import * as Select from '@aphexcms/ui/shadcn/select';
 	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
+	import { navigate } from '../utils/navigate';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import type { SchemaType } from '../types/index';
 	import { withFollowedSlugs } from '../utils/slug';
@@ -1092,7 +1092,7 @@
 					params.set('fromDocType', selectedDocumentType);
 				}
 			}
-			await goto(`/admin?${params.toString()}`, { replaceState: false });
+			await navigate(`/admin?${params.toString()}`);
 			mobileView = 'editor';
 			return;
 		}
@@ -1118,7 +1118,7 @@
 		const stackParam = newStack.map((item) => `${item.documentType}:${item.documentId}`).join(',');
 		const params = new SvelteURLSearchParams(page.url.searchParams);
 		params.set('stack', stackParam);
-		await goto(`/admin?${params.toString()}`, { replaceState: false });
+		await navigate(`/admin?${params.toString()}`);
 
 		// The stacked panel is always index 1 (only one panel rendered)
 		activeEditorIndex = 1;
@@ -1136,7 +1136,7 @@
 		if (params.get('assetId') === (assetId ?? null)) return;
 		if (assetId) params.set('assetId', assetId);
 		else params.delete('assetId');
-		await goto(`/admin?${params.toString()}`, { replaceState: true, noScroll: true });
+		await navigate(`/admin?${params.toString()}`, { replace: true, keepPosition: true });
 	}
 
 	// Back button on the stacked panel — pop one level. If the stack
@@ -1153,7 +1153,7 @@
 		} else {
 			params.delete('stack');
 		}
-		await goto(`/admin?${params.toString()}`, { replaceState: false });
+		await navigate(`/admin?${params.toString()}`);
 
 		activeEditorIndex = newStack.length > 0 ? 1 : 0;
 	}
@@ -1163,7 +1163,7 @@
 		const params = new SvelteURLSearchParams(page.url.searchParams);
 		params.delete('stack');
 		params.delete('history');
-		await goto(`/admin?${params.toString()}`, { replaceState: false });
+		await navigate(`/admin?${params.toString()}`);
 		activeEditorIndex = 0;
 	}
 
@@ -1223,7 +1223,7 @@
 		} catch (err) {
 			toast.error(err instanceof Error ? err.message : i18n.t('Failed to load document'));
 			error = err instanceof Error ? err.message : i18n.t('Failed to load document');
-			await goto('/admin', { replaceState: true });
+			await navigate('/admin', { replace: true });
 		} finally {
 			loading = false;
 		}
@@ -1441,7 +1441,7 @@
 							params.delete('action');
 							params.delete('stack');
 							params.delete('history');
-							await goto(`/admin?${params.toString()}`, { replaceState: false });
+							await navigate(`/admin?${params.toString()}`);
 						}}
 						class="text-muted-foreground hover:text-foreground flex items-center gap-2 text-sm"
 					>
@@ -2289,7 +2289,7 @@
 													await fetchDocuments(selectedDocumentType);
 												}
 												// For first-time creation, update URL and local state.
-												// Use goto with replaceState:true so page.url stays in sync —
+												// Use a replacing navigation so page.url stays in sync —
 												// raw replaceState() from $app/navigation updates the URL bar
 												// but leaves page.url.searchParams stale, which breaks any
 												// subsequent navigation that reads from it (e.g. opening a
@@ -2298,7 +2298,7 @@
 												if (isCreatingDocument) {
 													createValues = null;
 													// Update local state FIRST so the URL Effect's EDIT branch
-													// sees consistent values when goto fires it.
+													// sees consistent values when the navigation fires it.
 													isCreatingDocument = false;
 													editingDocumentId = docId;
 
@@ -2306,10 +2306,9 @@
 													params.set('docId', docId);
 													if (selectedDocumentType) params.set('docType', selectedDocumentType);
 													params.delete('action');
-													await goto(`/admin?${params.toString()}`, {
-														replaceState: true,
-														keepFocus: true,
-														noScroll: true
+													await navigate(`/admin?${params.toString()}`, {
+														replace: true,
+														keepPosition: true
 													});
 												} else {
 													// For subsequent saves, use normal navigation
@@ -2343,11 +2342,11 @@
 													params.set('docType', selectedDocumentType);
 													params.delete('docId');
 													params.delete('action');
-													await goto(`/admin?${params.toString()}`, { replaceState: false });
+													await navigate(`/admin?${params.toString()}`);
 												} else {
 													const orgId = page.url.searchParams.get('orgId');
 													const url = orgId ? `/admin?orgId=${orgId}` : '/admin';
-													await goto(url, { replaceState: false });
+													await navigate(url);
 												}
 											}}
 											{isReadOnly}
